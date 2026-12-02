@@ -13,7 +13,7 @@ UI_Skill (chat gõ lệnh: nhận lệnh, chia việc, nhận báo cáo, giữ l
 
 1. Xác định project hiện tại. Đổi tên chat này thành **UI_Skill**.
 2. Tìm phiên cũ của đúng project (xác minh đường dẫn project và nội dung, không chỉ dựa vào tên). Có thì dùng lại, không mở trùng.
-3. Kiểm tra skill `unity-ui-animation`. Chưa cài thì hỏi người dùng có muốn cài từ https://github.com/vuddl/UI_Unity_Animation không; chỉ cài khi họ đồng ý. Họ từ chối thì phiên Animation làm theo mục 10 của `assembly-guide.md`.
+3. Phiên Animation dùng skill `unity-ui-animation`, là một phần của bộ unity-ui (cùng repo, thư mục `unity-ui-animation/` cạnh `unity-ui/`). Không hỏi người dùng có cài hay không.
 4. Mở ngay cả ba phiên con, cùng thư mục project (Unity chỉ mở được một project, không dùng worktree). Brief mỗi phiên gồm: vai, file này, đường dẫn project, phiên nhận báo cáo là UI_Skill.
 
 Claude (app desktop): đổi tên và mở phiên bằng công cụ quản lý phiên, nhắn bằng SendMessage. Người dùng gõ `/unity-ui` nghĩa là họ yêu cầu mở ba phiên này.

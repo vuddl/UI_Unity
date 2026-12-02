@@ -1,6 +1,6 @@
 ---
 name: unity-ui
-description: Quy chuẩn và quy trình dựng / ghép UI Unity uGUI theo ảnh demo (Canvas, prefab, screen, popup, HUD, UIManager, script UI). Dùng khi tạo, sửa, ghép hoặc review UI trong project Unity có Assets/ và ProjectSettings/, nhất là khi ghép màn theo ảnh demo, cắt 9-slice, căn chữ TMP, tạo prefab tái dùng, danh sách cuộn. Gõ /unity-ui để mở phiên tổng UI_Skill cùng ba phiên Ghép UI, Nối logic, Animation. Làm animation thì ưu tiên skill unity-ui-animation nếu đã cài.
+description: Quy chuẩn và quy trình dựng / ghép UI Unity uGUI theo ảnh demo (Canvas, prefab, screen, popup, HUD, UIManager, script UI). Dùng khi tạo, sửa, ghép hoặc review UI trong project Unity có Assets/ và ProjectSettings/, nhất là khi ghép màn theo ảnh demo, cắt 9-slice, căn chữ TMP, tạo prefab tái dùng, danh sách cuộn. Gõ /unity-ui để mở phiên tổng UI_Skill cùng ba phiên Ghép UI, Nối logic, Animation. Animation dùng skill unity-ui-animation đi kèm trong cùng bộ.
 ---
 
 # Unity UI: chuẩn dựng + ghép theo demo
@@ -38,7 +38,7 @@ Chat chưa có vai: trở thành **UI_Skill** và mở luồng theo `references/
    - Không còn object thừa.
    - Safe area đúng mục 2c `session-flow.md`.
    - Đi hết checklist mục 15 của `ui-standard.md`.
-6. Animation show/hide: đã cài `unity-ui-animation` thì dùng skill đó (trong luồng nhiều phiên do phiên Animation làm). Chưa cài: dùng luồng UI có sẵn của project. Hỏi người làm muốn animation thế nào và đề xuất 2–3 phương án kèm khuyến nghị trước khi làm (mục 10 `assembly-guide.md`).
+6. Animation show/hide: dùng skill `unity-ui-animation` (là một phần của bộ này, nằm cạnh `unity-ui` tại `../unity-ui-animation/SKILL.md`; trong luồng nhiều phiên do phiên Animation làm). Không hỏi cài. Hỏi người làm muốn animation thế nào và đề xuất 2–3 phương án kèm khuyến nghị trước khi làm (mục 10 `assembly-guide.md`).
 7. Báo lại: đã làm gì, chỗ còn lệch và lý do, câu hỏi còn mở.
 
 ## Ràng buộc chung
