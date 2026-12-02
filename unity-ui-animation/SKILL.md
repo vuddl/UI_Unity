@@ -18,11 +18,37 @@ Kiểm tra thư viện animation trước khi đề xuất: tween (DOTween, Prim
 - Hiện thực: ưu tiên fade, quãng trượt ngắn và giảm tốc tự nhiên.
 - Cartoon: có thể lấy đà, vượt đích và nảy lại; điều chỉnh biên độ theo nhịp chơi.
 - Pixel: ưu tiên cạnh sắc, có thể dùng pixel reveal hoặc lóe viền. Chữ xáo ngẫu nhiên tùy nội dung và style.
+- Anime / gacha hiện đại: nhanh, sắc, giảm tốc gắt; điểm nhấn bằng vệt sáng quét và cú dập ngắn (logo, tag, dấu nhận); hạn chế nảy.
+- **Mọi chuyển động phải hợp style UI.** Đọc art (khung, nút, font, nhân vật) để xác định style trước khi đề xuất; không mang kiểu chuyển động của style này sang style khác (vd nảy mềm cartoon cho UI gacha).
 - Dim là mặc định đề xuất. Với pixel hoặc blur, tận dụng backdrop có sẵn. Trên mobile ưu tiên render nền ở độ phân giải thấp; nếu cảnh đứng yên, tái sử dụng ảnh chụp. UI có thể bắt đầu hiện khi pixel hóa đạt khoảng một nửa đến hai phần ba.
 
 Báo phiên đã sẵn sàng nhận màn. Khi phối hợp cùng unity-ui, chuyển màn sau khi ghép UI xong, hoặc sau khi nối xong logic nếu có bước đó. Gói bàn giao gồm project, prefab/script, điểm mở/đóng, sự kiện đã nối và ý đồ hiệu ứng. Nếu công cụ gửi chat khả dụng, gửi vào phiên đã xác minh; chỉ xác nhận bàn giao khi gửi thành công. Skill này cũng nhận yêu cầu trực tiếp.
 
 ## Đọc màn và đề xuất
+
+**Nhịp đồng bộ, không có thời gian chết.** Không có quy định ngắn hay dài cố định; điều bắt buộc là các thành phần **tương quan với nhau**:
+
+- Lấy nhịp show chuẩn của game (popup/màn chính) làm **T**. Mọi khối trong màn và các màn cùng game dùng chung nhịp đó; không để phần này nhanh, phần kia chậm.
+- Chia màn thành **khối** (header, danh sách, nút điều hướng…). Hiệu ứng con **lồng trong cửa sổ thời gian của khối cha**, bắt đầu khi cha đang chạy, không chờ cha xong.
+- Stagger gọn: chỉ các phần tử đang nhìn thấy, tổng lệch nhỏ so với T, cả danh sách xong ≈ cùng lúc với khối cha. Hàng nhiều ô thì cả hàng là một đơn vị.
+- Không để màn đứng chờ, không nối đuôi chuỗi dài. Ví dụ sai: popup chứa slider item mở xong rồi từng item mới trượt dần ra.
+- Trạng thái có sẵn (đã nhận, khoá, tối) hiện luôn khi show; chỉ diễn khi trạng thái **đổi** (bấm nhận, lên cấp).
+- Khoảnh khắc chính (quay thưởng, mở rương, nhận quà) được phép dài hơn T vì người chơi đang chờ nó.
+
+Ví dụ timeline màn Battle Pass (header, list hàng thưởng, nút):
+
+```
+t:            0 ──────── 0.5T ──────── T
+Header        ████████████████████████   trượt xuống + fade (tiền tệ, tab đi chung)
+  Nhân vật    ██████████████████████     trượt từ trái, cùng easing
+  Logo           ░░░░████████            dập, chạm đúng lúc header vào chỗ
+  Thanh tiến độ         ░░██████████████ fill + đếm số, xong đúng T
+  Tag GET!               ░░░██████████   rơi + punch nhẹ, xong đúng T
+List          ████████████████████████   hàng trượt lên + fade
+  Hàng 1/2/3  ██ lệch 0.1T mỗi hàng, hàng cuối xong ≈ T
+  Đường tiến độ ████████████████         mọc tới mốc hiện tại, ◆ bật ở cuối
+Nút Back/FIND ████████████████████████   chỉ fade theo list
+```
 
 Báo đã nhận tên màn. Đọc hierarchy, prefab và script; đối chiếu Game View hoặc ảnh tham chiếu để nhận diện hình dạng thực. Với content trống ở prefab, kiểm tra nơi sinh và bố trí item lúc chạy. Nhận grid qua các hàng/cột nhìn thấy, kể cả khi đặt tay.
 
@@ -118,3 +144,5 @@ Tách trình diễn vào component hoặc lớp animation riêng theo kiến tr�
 Filter UI chụp hình chữ vào texture (như UIFX FilterStack) có thể giữ bản chụp lúc scale gần 0 và làm chữ mờ. Khi phóng từ 0, bật cập nhật theo transform của filter đó hoặc bắt đầu từ scale lớn hơn 0; kiểm tra lại chữ sau khi tween kết thúc.
 
 Khôi phục trạng thái hiển thị khi mở lại, dọn tween/loop và tránh lấy transform đang dở làm vị trí gốc. Kiểm tra qua luồng thật: mở, đóng, mở lại, đổi nhanh và đóng giữa chừng. Đối chiếu kết quả gameplay khi hiệu ứng chạy hết và khi bị bỏ qua. Báo rõ phần đã quan sát trong Play Mode và phần mới kiểm tra bằng code.
+
+Tự kiểm tra trước khi bàn giao: chuyển động hợp style UI; mọi khối chung nhịp T, hiệu ứng con lồng trong khối cha, không có khoảng màn đứng chờ.
