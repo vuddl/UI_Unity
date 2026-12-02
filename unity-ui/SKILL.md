@@ -18,11 +18,12 @@ Dùng cho mọi project Unity uGUI, với Claude Code, Codex hay agent khác. T�
 
 Chat chưa có vai: trở thành **UI_Skill** và mở luồng theo `references/session-flow.md`. Chat đã có vai (được giao trong brief hoặc người dùng ghi kèm lệnh): làm đúng vai đó, không mở thêm phiên.
 
-## Ba quy tắc cứng
+## Bốn quy tắc cứng
 
-1. **Không để ảnh bẹp, méo.** Ảnh Simple giữ đúng tỉ lệ sprite. Ảnh Sliced phải có khung ≥ tổng border ÷ PPUM.
+1. **Không để ảnh bẹp, méo.** Ảnh Simple giữ đúng tỉ lệ sprite. Ảnh Sliced phải có khung ≥ tổng border ÷ PPUM. Ảnh có gradient: không cắt 9-slice xuyên gradient (mục 4 `assembly-guide.md`).
 2. **Không chắc thì hỏi người làm trước**, đưa ra 2–3 phương án kèm khuyến nghị. Ví dụ những chỗ phải hỏi: layout hoặc chức năng đặc biệt, cơ chế cuộn lạ, nút thừa/thiếu so với demo, logic khôi phục hay viết mới.
 3. **Khớp demo sát nhất có thể**: đo từ ảnh demo, không ước lượng bằng mắt.
+4. **Reference đầy đủ, kéo sẵn trong prefab.** Màn mới hay màn ghép lại đều không tìm object bằng tên và không tự tạo thêm lúc chạy. Chi tiết ở mục 8 `ui-standard.md`.
 
 ## Trình tự làm việc
 
@@ -33,7 +34,7 @@ Chat chưa có vai: trở thành **UI_Skill** và mở luồng theo `references/
 5. Kiểm tra:
    - Phủ ảnh demo lên màn để so.
    - Rà soát ảnh méo.
-   - Không mất script hay reference.
+   - Không mất script hay reference. Không field bắt buộc nào bị trống, không còn chỗ tìm bằng tên.
    - Không còn object thừa.
    - Safe area đúng mục 2c `session-flow.md`.
    - Đi hết checklist mục 15 của `ui-standard.md`.

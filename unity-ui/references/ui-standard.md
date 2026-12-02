@@ -10,6 +10,9 @@ Mặc định cho game **ngang** trên PC / điện thoại / iPad. Project dọ
 - Runtime **không** tự tạo cây UI, không AddComponent để chữa thiếu reference, không ghi đè vị trí/kích thước designer đã chỉnh.
 - UIManager được instantiate prefab dựng sẵn và quản lý pool (đó là vòng đời view, không phải dựng UI bằng code).
 - Ngoại lệ có chủ đích (phải khai báo phạm vi rõ): animation, SafeArea, world indicator, kéo chỉnh HUD, layout component khai báo trong prefab.
+- **Không đặt vị trí, kích thước bằng số viết cứng trong code** (vd `anchoredPosition = new Vector2(120, -45)`) chỉ để bố cục. Bố cục nằm trong prefab: anchor, pivot, LayoutGroup.
+  - **Được phép** khi chức năng thật sự cần thay đổi vị trí lúc chạy (kéo thả, thanh giá trị, bám theo mục tiêu, hiện cạnh điểm chạm…). Khi đó giá trị phải tính từ dữ liệu/input hoặc từ reference/baseline đọc trong prefab, không dùng hằng số tọa độ; ghi một dòng comment nói vì sao cần.
+  - **Không rõ trường hợp có được phép hay không thì hỏi lại người dùng trước khi viết**, không tự quyết.
 
 ## 2. Cấu hình Canvas
 | Thuộc tính | Mặc định |
@@ -55,6 +58,10 @@ Neo 9 điểm cho phần tử cố định theo góc/cạnh; container phủ vù
 
 **Cấm**: container neo 1 điểm, rộng/cao = 0, rồi bố trí con bằng tọa độ toàn màn hình. `sizeDelta = 0` hợp lệ khi đang stretch — luôn kiểm tra anchor + kích thước thực, không chỉ nhìn Width/Height.
 
+**Pivot trùng góc/cạnh với anchor**: chọn anchor trước, rồi đặt pivot cùng góc/cạnh đó (neo dưới-trái → pivot (0,0); trên-phải → (1,1); dưới-giữa → (0.5,0)). Khi đó Pos X/Y chính là lề tới mép màn, và phần tử đổi kích thước chỉ mở rộng ra xa mép, lề giữ nguyên. Pivot (0.5,0.5) cho phần tử neo góc là sai: Pos thành vị trí tâm, lề phải tự tính, nút to ra thì lấn ra mép. Ngoại lệ: phần tử neo giữa (popup nhỏ, tâm ngắm) giữ pivot (0.5,0.5); cần scale từ tâm cho nút neo góc thì animate Visual child pivot giữa (mục 11), không đổi pivot của nút.
+
+**Làm tròn giá trị RectTransform**: đặt xong (kéo tay hoặc đo theo demo) thì làm tròn Pos X/Y, Width/Height, Left/Right/Top/Bottom về **số nguyên**; không để số lẻ kiểu `123.4567`. Anchor/pivot giữ số gọn (0, 0.5, 1 hoặc tỷ lệ có chủ đích). Scale giữ **1**, trừ khi animation cần.
+
 ## 4. Layout Group & quyền điều khiển layout
 | Nhu cầu | Cách dựng |
 |---|---|
@@ -66,6 +73,17 @@ Neo 9 điểm cho phần tử cố định theo góc/cạnh; container phủ vù
 | HUD kéo vị trí tự do | RectTransform tự do theo anchor; không để group điều khiển |
 
 - **Mỗi trục chỉ một cơ chế quyết định kích thước** — không để LayoutGroup, ContentSizeFitter và script cùng tranh quyền.
+- **Không lồng Layout Group** (group trong group trong group): mỗi lần đổi là rebuild cả chuỗi. Khung ngoài dùng anchor/stretch; chỉ dùng group ở cấp danh sách thật sự xếp hàng. Bắt buộc lồng thì tối đa 2 cấp và có lý do.
+- **Item trong ScrollRect** (con của Content có Horizontal/Vertical/Grid LayoutGroup):
+  - Mỗi loại item phải có **prefab gốc riêng** (vd `ShopItem.prefab`), view kéo reference prefab đó qua `[SerializeField]`. Không dựng item bằng code, không nhân bản một item đang có trong scene.
+  - Item sinh ra bằng **pool trong code**: lấy từ pool khi cần, trả về pool (tắt + reset trạng thái, gỡ listener) khi thừa. Refresh danh sách thì tái dùng item cũ, không `Destroy` rồi `Instantiate` lại toàn bộ.
+  - **Đánh giá hiệu năng trước khi chọn kiểu cuộn**, ghi lý do vào view:
+    | Tình huống | Chọn |
+    |---|---|
+    | Số item nhỏ, cố định (≲ 20–30), item nhẹ | ScrollRect thường + LayoutGroup + pool |
+    | Nhiều item (≳ 50), không giới hạn hoặc tăng theo dữ liệu (bảng xếp hạng, inventory, shop lớn), hoặc item nặng (nhiều Image/TMP, sub-layout) | **Infinite / recycle scroll** (project có sẵn thì dùng cái của project, vd `LoopScrollRect`), chỉ giữ số item đủ phủ viewport + đệm |
+    - Ngưỡng trên chỉ là điểm bắt đầu; quyết định bằng **Profiler trên máy yếu nhất mục tiêu**: thời gian mở màn, spike `Layout.Rebuild`/`Canvas.SendWillRenderCanvases` khi cuộn, bộ nhớ. Không đạt → chuyển sang recycle scroll.
+    - Recycle scroll theo đúng yêu cầu của component đó (prefab item, cách đặt LayoutGroup/size); không trộn thêm ContentSizeFitter hay script tự đặt vị trí.
 - GridLayoutGroup không tự chia cell vừa chiều rộng → chọn cách chia cột rõ ràng. Nút chia đều hàng → flexible width.
 - Phần tử trong group chỉnh bằng LayoutElement và padding/spacing của group. Ẩn nhóm tùy chọn thì bố cục phải thu hồi khoảng trống.
 
@@ -117,6 +135,8 @@ UIManager khởi tạo ở Startup, `DontDestroyOnLoad`, **duy nhất 1 instance
 
 Đây là lớp trách nhiệm, không bắt buộc mỗi lớp một Canvas. Chỉ tách Canvas khi thứ tự render / tần suất cập nhật đòi hỏi **và đã đo chi phí**. Overlay chuyển cảnh trên cùng; popup modal phải che và chặn đúng các lớp dưới.
 
+**Đặt `sortingOrder` rõ ràng**: mỗi Canvas (gốc và sub-canvas có Override Sorting) khai báo `sortingOrder` cố định theo lớp, không dựa vào thứ tự hierarchy hay thứ tự instantiate. Gợi ý dải: Screens 0, HUD 100, Popups 200, Notifications 300, Overlays 1000; popup chồng nhau tăng dần trong dải của lớp.
+
 ## 6. Cây prefab chuẩn
 ```
 Screen/Popup
@@ -138,6 +158,12 @@ Screen/Popup
 
 ## 8. Reference & dữ liệu
 - View giữ **serialized reference** tới Text, Image, Button, RectTransform cần dùng. Thiếu reference → log lỗi có ngữ cảnh để sửa prefab; **không âm thầm tạo UI thay thế**.
+- **Không tìm object bằng tên.** Áp dụng cho màn mới và cả màn cũ khi ghép lại, trong script logic lẫn animation:
+  - Cấm `transform.Find`, `GameObject.Find`, tìm theo tag, so `name`, và cả `GetChild(i)` hay `GetComponentInChildren` để dò một phần tử cố định.
+  - Mọi phần tử cần dùng là field `[SerializeField] private`, kéo sẵn trong prefab, đúng object và đúng kiểu component. Danh sách cố định dùng mảng serialized đúng thứ tự.
+  - Lớp C# thường dùng chung (motion, helper) nhận reference từ view qua tham số, hoặc từ một component giữ reference gắn sẵn trong prefab.
+- **Không tự tạo thêm lúc chạy** để bù phần thiếu: không `new GameObject`, không `AddComponent`, không dựng UI bằng code. Thiếu thì thêm vào prefab rồi kéo reference. Item danh sách và view do UIManager hoặc pool sinh từ prefab đã kéo sẵn vẫn được phép.
+- Màn cũ đang tìm bằng tên mà được ghép lại: đổi sang reference luôn trong lần đó. Phiên Ghép UI báo Nối logic và Animation danh sách field cần thêm.
 - Gameplay cập nhật model/data store → Presenter/View nhận Action/event (máu, đạn, điểm, inventory, trạng thái trận…).
 - Subscribe/unsubscribe **đối xứng**; khi mở view, đồng bộ snapshot hiện tại trước khi nhận cập nhật tiếp.
 
@@ -162,6 +188,7 @@ Screen/Popup
 - Text đếm ngược chỉ pulse khi số đổi. Thông báo/damage có vòng đời rõ, không reset tween mỗi frame. Hiệu ứng không che tâm ngắm, không làm sai vùng chạm.
 
 ## 12. Hiệu năng & code
+- **Ẩn UI bằng `SetActive(false)` hoặc CanvasGroup** (alpha 0 + `interactable`/`blocksRaycasts` = false), **không chỉ đặt alpha = 0** của Image/Text: phần tử vẫn render, vẫn nhận raycast. Ẩn lâu → tắt object; ẩn/hiện thường xuyên hoặc đang fade → CanvasGroup (tắt luôn `Canvas` con nếu có để khỏi rebuild).
 - Chỉ update mỗi frame cho hành vi liên tục thật (tween, chiếu world indicator). Timer chỉ đổi text khi số giây đổi.
 - Cache reference; tránh `Find`, `GetComponent` lặp, nối chuỗi, rebuild layout không cần thiết trong `Update`.
 - Pool damage text và notification; giới hạn số lượng hiển thị, trả về pool khi xong.
@@ -189,12 +216,18 @@ Screen/Popup
 ## 15. Checklist trước khi bàn giao
 - [ ] Đã xem Game View ở 16:9, điện thoại dài, tablet 4:3 (project dọc: 9:16, 9:20, 3:4); thử SafeArea bất đối xứng.
 - [ ] Tâm ngắm đúng tâm; không chữ đè, ảnh méo, nút vượt khung.
+- [ ] Pivot trùng góc/cạnh với anchor (trừ phần tử neo giữa).
+- [ ] Giá trị RectTransform đã làm tròn về số nguyên, scale = 1 (trừ animation).
 - [ ] Thử nội dung rỗng, dài, nhiều hàng; header/footer không bị cuộn mất.
 - [ ] Đổi tab/mode không để lại khoảng trống hoặc HUD mode cũ.
 - [ ] Thử mở/đóng nhanh, pause, Back, chuyển scene, nhiều ngón cùng lúc.
 - [ ] Chỉnh vị trí/kích thước trong prefab không bị runtime ghi đè (ngoài ngoại lệ đã khai báo).
+- [ ] Không có tọa độ/kích thước viết cứng trong code chỉ để bố cục; chỗ đổi vị trí theo chức năng có comment lý do.
 - [ ] Script auto-size/multi-size (nếu có) chạy trong OnEnable đúng một lần, không có trong Update, đọc baseline từ prefab trước khi tính; sửa tay prefab rồi Play vẫn giữ đúng.
+- [ ] Mọi field bắt buộc đã kéo reference đúng object; script của màn (logic và animation) không tìm bằng tên, không tự tạo object hay component lúc chạy.
 - [ ] Không manager, EventSystem, listener, object UI bị nhân đôi sau nhiều lần mở.
+- [ ] Item ScrollRect có prefab gốc, sinh bằng pool; đã đo và ghi lý do chọn scroll thường hay infinite scroll.
+- [ ] Canvas có `sortingOrder` rõ ràng theo lớp; không lồng Layout Group thừa; không ẩn UI chỉ bằng alpha.
 - [ ] Không lỗi compile/runtime; đã kiểm tra hình ảnh thực tế và chi phí cập nhật UI.
 
 > Compile thành công chỉ xác nhận code hợp lệ. Nghiệm thu UI cần kiểm tra trực quan + tương tác; test trong Editor không thay thế test cảm ứng và hiệu năng trên thiết bị thật.

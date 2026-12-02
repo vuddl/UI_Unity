@@ -1,10 +1,11 @@
 # Ghép UI theo demo — quy tắc chung
 
-## 0. Ba quy tắc cứng
+## 0. Bốn quy tắc cứng
 
 1. **Không bao giờ để ảnh bẹp, méo.** Simple giữ đúng tỉ lệ sprite; Sliced thì khung ≥ tổng border ÷ PPUM; sprite không có border thì không được Sliced rồi kéo méo. Chỉ ảnh màu trơn (nền tối, vùng bấm) mới được kéo giãn.
 2. **Không chắc thì hỏi người làm trước.** Layout hoặc chức năng đặc biệt (component mô tả/chức năng riêng, cơ chế cuộn lạ, trạng thái ẩn hiện, ô đặc biệt kiểu EMPTY/NEW, hiệu ứng, nút demo không có…) phải hỏi hướng gắn, đưa 2–3 phương án kèm khuyến nghị. Không tự quyết.
 3. **Khớp demo sát nhất có thể.** Không ước lượng bằng mắt: đo từ ảnh demo. Chỉ du di khi bất khả kháng (font khác glyph, ảnh chưa có).
+4. **Reference đầy đủ, kéo sẵn trong prefab.** Không tìm object bằng tên, không tự tạo thêm lúc chạy, kể cả màn cũ ghép lại (mục 8 `ui-standard.md`).
 
 ---
 
@@ -54,6 +55,15 @@
 - **Ảnh không bị đè** (icon, khung thẻ, ảnh thưởng…): so pixel ảnh sprite với demo (thử scale + vị trí, tính cả màu tô) → lấy sai số thấp nhất. Ra ~0.98–1.02 thì đặt **Native Size**. Nhiều sprite ứng viên (vd 6 cỡ đống vàng) → chọn theo sai số, **không gán theo thứ tự**.
 - **Ảnh bị đè** (chữ/icon nằm trên khung): đo theo viền đen hoặc biên màu trong demo; hoặc lấy kích thước từ phần tử cùng loại đã đo chuẩn.
 - **Nút 9-slice**: khung bao **cả phần đáy 3D / bóng**, không chỉ tới viền đen.
+- **Nền có gradient thì không cắt xuyên gradient.** Vết cắt chỉ đặt ở vùng **màu không đổi theo hướng sẽ kéo giãn**; đo pixel trước khi cắt, không nhìn bằng mắt.
+  - Gradient dọc (đổi màu từ trên xuống): **cắt dọc thì được** (đường cắt dọc, border trái / phải), **không cắt ngang** (border trên = dưới = 0). Muốn đổi chiều cao thì phóng đều bằng PPUM = chiều cao gốc ÷ chiều cao dùng, không kéo giãn dọc.
+  - Gradient ngang (đổi màu từ trái sang): cắt ngang thì được (border trên / dưới), không cắt dọc (trái = phải = 0); đổi chiều rộng cũng bằng PPUM.
+  - Gradient chéo, tròn, có hoạ tiết hay ánh sáng không đều: **không cắt**, dùng Simple đúng tỉ lệ hoặc hỏi người làm xin ảnh đúng cỡ.
+  - Màu trơn mới được cắt cả bốn phía. Viền, góc, dải bóng nằm gọn trong phần cắt.
+  - Kiểm tra: phóng nút to và nhỏ hơn cỡ gốc, soi phần giữa. Thấy dải phẳng, vạch hoặc đứt đoạn màu là cắt sai.
+  - Cắt 4 phía sát giữa (dải giữa 0–1 px) vẫn sai: rect cao hơn một chút là dải đó bị kéo thành vạch.
+- **Pivot theo anchor**: neo góc/cạnh nào thì pivot đặt đúng góc/cạnh đó để Pos X/Y là lề thật; chỉ phần tử neo giữa mới để pivot (0.5,0.5). Xem `ui-standard.md` mục 3.
+- **Làm tròn RectTransform**: đo xong thì làm tròn vị trí, kích thước, offset về số nguyên (vd 123.4567 → 123); scale giữ 1. Xem `ui-standard.md` mục 3.
 - **Màu chữ, màu khung**: chấm trực tiếp từ demo.
 - **Chọn sprite**: tìm sprite hợp nhất trong **cả bộ UI / project**, so hình với demo; không dừng ở sprite đầu tiên.
 - **Kiểm tra bằng overlay**: đặt ảnh demo (RawImage, alpha ~40–50%) phủ toàn màn, chụp Scene/Game view, so cả **những thứ demo không có** (object thừa, trạng thái bật/tắt sai). Ảnh demo có thể để sẵn trong prefab nhưng tắt.
@@ -93,7 +103,8 @@
   - Cuộn ngang: neo trái-stretch dọc, pivot (0, 0.5) → thẻ đầu sát mép, thẻ thêm vào dài ra bên phải.
 - Kiểm tra `anchoredPosition` cũ của Content (prefab cũ có thể lệch sẵn).
 - LayoutGroup + ContentSizeFitter chỉ cho danh sách **thực sự cuộn**; phần **cố định không cuộn** (2 thẻ, cột tab) → xếp xong **xoá LayoutGroup/ContentSizeFitter**.
-- Item mẫu: child **tắt sẵn**, tên `*_Template`.
+- Item: **prefab gốc riêng** cho từng loại, view giữ reference prefab, sinh bằng **pool trong code**. Nếu để item mẫu trong Content cho dễ nhìn khi ghép thì đó phải là instance của prefab gốc (sửa prefab gốc là mọi item đổi đồng nhất), **tắt sẵn**, tên `*_Template`, và code không clone từ nó.
+- Chọn ScrollRect thường hay infinite/recycle scroll theo số item và đo Profiler (xem `ui-standard.md` mục 4).
 - **Thanh cuộn**: luôn dùng thanh cuộn tự viết của project (track + tay nắm cỡ cố định, Simple), cho cả danh sách tái chế lẫn thường; không dùng Scrollbar mặc định.
 
 ## 8. Trạng thái, nút, logic

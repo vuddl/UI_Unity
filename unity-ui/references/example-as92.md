@@ -6,7 +6,7 @@ Chỉ để minh hoạ cách điền các quy tắc chung bằng tài nguyên c�
 - Canvas 1920×1080, CanvasScaler **Expand**. Demo đặt ở `Assets/_Game/SpriteUI/<Feature>/Demo/`.
 - Sprite dùng chung: `SpriteUI/Base/{Popup, Button, Frame, Icon, Currencies, Title, Font}`; riêng từng màn: `SpriteUI/<Feature>/`.
   - Popup: `Popup_blue/yellow/purple` (9-slice), nút X `button_close` (Simple).
-  - Nút: `Button_green/blue/yellow/gray` (9-slice 116/45/116/43; nút thấp cần PPUM ≥ 88/chiều cao).
+  - Nút: `Button_blue/gray/green/red/yellow/purple` đều có gradient dọc (hàng 7–72), ngang đồng màu → cắt **116/0/116/0**, PPUM = 88 ÷ chiều cao (cả nút cao lẫn thấp). Import hiện tại (2026-11-25) còn 116/45/116/43, cắt xuyên gradient, `Button_purple` chưa cắt. Người dùng quyết định giữ import hiện tại (chỉ ghi quy tắc): đừng tự sửa, luôn đặt PPUM = 88 ÷ chiều cao để không lộ dải giữa.
   - **Độ lệch chuẩn chữ trong nút `Button_*`** (đo 71 nhãn một dòng trong demo): chữ cao hơn tâm **mặt nút** 3 px (trung vị; dao động 0,5–5,5), tức là chữ nằm giữa phần sáng, không tính dải đậm 6 px ở đáy. Ảnh 88 px có viền đen trên 3, bóng dưới 9 nên tâm mặt nút đã cao hơn tâm rect 3. Cộng lại: **dời chữ lên +6 ÷ PPUM so với tâm rect** (PPUM 1 → +6; 1,1 → +5,5; 0,8 → +7,5). Nút mặt thấp hơn 70 px: khoảng +5 ÷ PPUM. Nút hai dòng hoặc có icon: đo riêng theo demo.
   - CutePixel lệch ngang: tâm nét chữ nằm trái 3,1% cỡ chữ (cỡ 70 → 2,2 px), dời phải bù lại. Dọc không lệch. Jersey25 không lệch cả hai chiều. Chiều cao chữ hoa = 0,5 × cỡ chữ (CutePixel), 0,61 × cỡ chữ (Jersey25).
   - Khung tối viền sáng: `frame_dark_alpha`; khung xanh nhạt: `frame_green`; thanh/vạch: `frame_retangle_pixel` + màu tô; nhãn %/NEW: `Tag_offers`.
