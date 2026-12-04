@@ -71,6 +71,11 @@
 - **Màu chữ, màu khung**: chấm trực tiếp từ demo.
 - **Chọn sprite**: tìm sprite hợp nhất trong **cả bộ UI / project**, so hình với demo; không dừng ở sprite đầu tiên.
 - **Nghiệm thu bằng ảnh chồng.** Chụp Game View đúng trạng thái và tỉ lệ của demo. Cắt bỏ viền Editor hoặc viền thiết bị, căn trùng vùng game, giữ đúng tỉ lệ hai ảnh rồi chồng demo ở độ mờ khoảng 40–50%. So biên và vị trí các cụm trước, sau đó so từng nút, icon, chữ, viền và trạng thái hiển thị. Sửa chỗ lệch và chụp lại. Khi bàn giao, dẫn ảnh chồng cuối cùng và nêu phần còn lệch. Nếu thiếu demo hoặc chưa chụp được Game View, ghi rõ bước đối chiếu còn thiếu.
+  - **Công cụ**: `tools/UIOverlay/` của skill. Project chưa có thì chép cả thư mục vào `Assets/Editor/UIOverlay/` (hỏi người làm trước nếu project không muốn thêm file Editor).
+  - Ghi `<project>/UIOverlay/request.json`, ví dụ `{"demo":"Assets/_Game/SpriteUI/Shop/Demo/shop.png"}`. Các khóa tùy chọn: `sizes` (`"1080x1920,1536x2048,1080x2400"`, để trống thì tự chọn bộ ba theo hướng của demo), `outDir`, `alpha` (mặc định 0.5), `threshold` (mặc định 0.12). Không có file này thì tool lấy ảnh đang chọn trong Project làm demo.
+  - Vào Play, đưa màn về đúng trạng thái demo, chạy menu `Tools/UI Overlay/Capture` (qua Unity MCP: execute_menu_item). Đọc kết quả trong Console.
+  - Nền chuẩn (1080×1920 game dọc, 1920×1080 game ngang) luôn được chụp đầu tiên, kể cả khi `sizes` không ghi. Mỗi kích thước có `_game.png`. Riêng nền chuẩn có thêm `_overlay.png` (ảnh chồng) và `_diff.png` (chỗ lệch tô đỏ), kèm tỉ lệ điểm ảnh lệch. Demo không cùng tỉ lệ nền chuẩn thì tool không chồng và báo lỗi; cần demo đúng nền chuẩn. Đọc `_diff.png` để tìm chỗ sửa, dẫn `_overlay.png` khi bàn giao.
+  - Ảnh demo phải đúng vùng game, không có viền máy hay viền Editor. Tool thêm các kích thước `UIOverlay WxH` vào danh sách Game View và trả lại kích thước cũ sau khi chụp.
 
 ## 5. Ảnh (Image)
 

@@ -20,11 +20,11 @@ Mặc định cho game **ngang** trên PC / điện thoại / iPad. Project dọ
 | Render Mode | Screen Space Overlay; chỉ dùng Camera khi có nhu cầu cụ thể |
 | Canvas Scaler | Scale With Screen Size, Reference Resolution **1920×1080** |
 | Screen Match Mode | Match Width Or Height |
-| Điện thoại & PC ngang | Match = **1** (ưu tiên chiều cao) |
-| iPad | Match = **0** (ưu tiên chiều rộng) |
-| Tablet Android | Chốt chính sách riêng; không mặc định coi là iPad |
+| Match (game ngang) | **1** (ưu tiên chiều cao) |
 
-1920×1080 là hệ tọa độ tham chiếu, không phải kích thước cố định cho mọi panel. Cấu hình thiết bị chỉ áp dụng khi khởi tạo hoặc khi thông số màn hình đổi.
+1920×1080 là hệ tọa độ tham chiếu, không phải kích thước cố định cho mọi panel.
+
+**Match theo thiết bị**: chỉ đặt Match theo hướng màn (bảng trên hoặc mục 2b). Thấy cần Match khác cho iPad, tablet hay máy dài thì hỏi người làm trước. Chưa tự viết script đổi Match theo thiết bị; cách đổi sẽ chốt sau.
 
 ### 2b. Project màn dọc (Portrait)
 Project có `defaultInterfaceOrientation = Portrait` (vd ColorDraw) dùng bảng này thay cho bảng trên:
@@ -33,8 +33,7 @@ Project có `defaultInterfaceOrientation = Portrait` (vd ColorDraw) dùng bảng
 |---|---|
 | Reference Resolution | **1080×1920** |
 | Screen Match Mode | Match Width Or Height |
-| Điện thoại dọc (9:16, 9:19.5…) | Match = **0** (ưu tiên chiều rộng; máy dài thì dư chiều cao, header/footer neo cạnh) |
-| iPad / tablet dọc (3:4) | Match = **1** (ưu tiên chiều cao, tránh tràn dọc) |
+| Match (game dọc) | **0** (ưu tiên chiều rộng; máy dài thì dư chiều cao, header/footer neo cạnh) |
 | Bộ tỷ lệ kiểm thử | 1080×1920, 1080×2400 (máy dài), 1536×2048 (iPad) |
 
 - Header neo trên, footer/nút chính neo dưới; phần giữa stretch hoặc ScrollRect dọc.
@@ -60,7 +59,7 @@ Neo 9 điểm cho phần tử cố định theo góc/cạnh; container phủ vù
 
 **Pivot trùng góc/cạnh với anchor**: chọn anchor trước, rồi đặt pivot cùng góc/cạnh đó (neo dưới-trái → pivot (0,0); trên-phải → (1,1); dưới-giữa → (0.5,0)). Khi đó Pos X/Y chính là lề tới mép màn, và phần tử đổi kích thước chỉ mở rộng ra xa mép, lề giữ nguyên. Pivot (0.5,0.5) cho phần tử neo góc là sai: Pos thành vị trí tâm, lề phải tự tính, nút to ra thì lấn ra mép. Ngoại lệ: phần tử neo giữa (popup nhỏ, tâm ngắm) giữ pivot (0.5,0.5); cần scale từ tâm cho nút neo góc thì animate Visual child pivot giữa (mục 11), không đổi pivot của nút.
 
-**Làm tròn giá trị RectTransform**: đặt xong (kéo tay hoặc đo theo demo) thì làm tròn Pos X/Y, Width/Height, Left/Right/Top/Bottom về **số nguyên**; không để số lẻ kiểu `123.4567`. Anchor/pivot giữ số gọn (0, 0.5, 1 hoặc tỷ lệ có chủ đích). Scale giữ **1**, trừ khi animation cần.
+**Làm tròn giá trị RectTransform**: đặt xong (kéo tay hoặc đo theo demo) thì làm tròn Pos X/Y, Width/Height, Left/Right/Top/Bottom về **số nguyên**; không để số lẻ kiểu `123.4567`. Anchor/pivot giữ số gọn (0, 0.5, 1 hoặc tỷ lệ có chủ đích). Scale giữ **1**, trừ khi animation cần hoặc thu nhỏ cả cụm theo mục 4b.
 
 ## 4. Layout Group & quyền điều khiển layout
 | Nhu cầu | Cách dựng |
@@ -94,6 +93,22 @@ Chia màn thành các vùng chức năng trước khi đặt nút. Với mỗi c
 Neo cụm theo màn hình hoặc vùng cha. Căn các nút theo mép, tâm, padding và khoảng cách bên trong cụm. Dùng anchor, pivot, stretch và layout khai báo trong prefab để phân bổ phần diện tích tăng giảm. Không dùng script đặt lại vị trí các cụm hoặc nút theo độ dài màn hình. Các chuyển động phục vụ tương tác ở mục 1 vẫn áp dụng.
 
 Lấy 1080×1920 cho game dọc hoặc 1920×1080 cho game ngang làm mốc. Giữ tương quan kích thước, thứ tự và độ nổi bật giữa các cụm khi đổi tỉ lệ. Khoảng trống có thể co giãn theo vùng. Kiểm tra ở Game View theo mục 15.
+
+**Chọn cơ chế cho từng cụm** trước khi dựng, ghi lựa chọn vào báo cáo:
+
+| Nội dung của cụm | Dùng |
+|---|---|
+| Số phần tử cố định, bố cục riêng (header, cụm nút HUD, thẻ thông tin) | Anchor và pivot trong cụm |
+| Các phần tử cùng loại xếp hàng, số lượng ít và cố định (2 thẻ gói, 3 tab) | Horizontal / Vertical / Grid LayoutGroup với spacing cố định |
+| Số phần tử theo dữ liệu, có thể vượt vùng hiển thị (shop, inventory, xếp hạng) | ScrollRect + pool (mục 4); không thu nhỏ để nhét vừa |
+| Một ảnh cần giữ tỉ lệ khi vùng cha đổi | AspectRatioFitter hoặc Preserve Aspect |
+
+**Thu nhỏ cả cụm khi không vừa màn.** Cụm nội dung cố định phải hiện đủ (ví dụ hai thẻ gói Gems cạnh nhau) mà màn ngắn không còn đủ chỗ thì thu nhỏ đều cả cụm bằng một hệ số duy nhất trên `localScale` của GameObject cụm:
+- Cùng một hệ số cho cả hai trục. Thẻ, icon, chữ, viền, padding và khoảng cách giữa các thẻ nhỏ đi cùng tỉ lệ, nên tương quan giữa các thành phần giữ nguyên. Không chỉnh riêng kích thước con, spacing hay cỡ chữ để ép vừa.
+- Hệ số = min(1, vùng còn trống ÷ kích thước thiết kế của cụm), đo theo cả hai trục. Kích thước thiết kế đọc từ RectTransform trong prefab, không viết cứng. Chỉ thu nhỏ, không phóng to quá 1.
+- Không mất nội dung: mọi chữ vẫn đọc được, không cắt, không chồng lên cụm khác. Hệ số cần xuống dưới khoảng 0.8 hoặc chữ nhỏ quá mức đọc được thì dừng và hỏi người làm (đổi bố cục, chuyển sang ScrollRect, hay chấp nhận).
+- Tính khi màn bật và khi kích thước màn hoặc safe area đổi, không chạy trong `Update`. Ưu tiên component có sẵn của project; chưa có thì hỏi trước khi viết. Đây là ngoại lệ duy nhất cho quy tắc scale = 1 ngoài animation, và animation phải đặt trên Visual child để không ghi đè hệ số này.
+- Cụm danh sách theo dữ liệu thì không thu nhỏ; dùng ScrollRect.
 
 ## 5. Phân lớp & vòng đời UIManager
 UIManager khởi tạo ở Startup, `DontDestroyOnLoad`, **duy nhất 1 instance**; scene sau không tạo thêm manager hay EventSystem trùng.
@@ -191,7 +206,8 @@ Screen/Popup
 - [ ] Chụp Game View ở cùng trạng thái trên màn chuẩn, ngắn và dài. Game dọc thử 1080×1920, 1536×2048 và 1080×2400. Game ngang thử 1920×1080, 2048×1536 và 2400×1080. Kiểm tra tương quan giữa các cụm, mọi nút cần hiện còn đủ trong vùng hiển thị, không cắt hoặc chồng lấn ngoài thiết kế. Thử SafeArea bất đối xứng.
 - [ ] Tâm ngắm đúng tâm; không chữ đè, ảnh méo, nút vượt khung.
 - [ ] Pivot trùng góc/cạnh với anchor (trừ phần tử neo giữa).
-- [ ] Giá trị RectTransform đã làm tròn về số nguyên, scale = 1 (trừ animation).
+- [ ] Giá trị RectTransform đã làm tròn về số nguyên, scale = 1 (trừ animation và hệ số thu cụm ở mục 4b).
+- [ ] Mỗi cụm đã chọn đúng cơ chế (anchor, LayoutGroup, ScrollRect). Cụm thu nhỏ giữ nguyên tỉ lệ nội bộ, chữ còn đọc được, không mất nội dung.
 - [ ] Thử nội dung rỗng, dài, nhiều hàng; header/footer không bị cuộn mất.
 - [ ] Đổi tab/mode không để lại khoảng trống hoặc HUD mode cũ.
 - [ ] Thử mở/đóng nhanh, pause, Back, chuyển scene, nhiều ngón cùng lúc.
