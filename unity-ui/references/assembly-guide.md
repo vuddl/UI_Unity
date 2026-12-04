@@ -13,7 +13,7 @@
 
 - [ ] Đọc mọi ảnh demo của màn (`SpriteUI/<Feature>/Demo/`), kể cả các trạng thái (mở rộng, có tin nhắn, vừa tạo…).
 - [ ] Quét **toàn bộ sprite** của bộ UI / project: loại import (Sprite?), kích thước, border 9-slice.
-  - Sprite chưa là Sprite hoặc chưa cắt 9-slice mà màn cần → **báo người dùng, được đồng ý mới sửa**; cắt theo sprite cùng loại đã có border.
+  - Sprite cần đổi import hoặc chỉnh border dùng chung → **báo người dùng, được đồng ý mới sửa**. Lấy sprite cùng loại làm tham khảo và đo lại trên sprite đang dùng.
   - Sprite thiếu hẳn → giữ chỗ bằng Image sprite trống **alpha 0** (không để ô trắng), không bịa ảnh khác loại.
 - [ ] **Tìm màn đã có cùng cấu trúc** để tái dùng (popup + tiêu đề + nút X, cột tab, list cuộn, panel thông tin, nút giá…). Màn cũ đã có logic thì **ghép lại tại chỗ** để giữ script và ref.
 - [ ] Quét **scale ≠ 1** trong prefab cũ: đưa về 1 (giữ vị trí pivot) trước khi đặt kích thước, nếu không mọi số đo bị nhân theo scale cha.
@@ -51,10 +51,14 @@
 
 ## 4. Đo và khớp demo
 
+- Đo khung từng cụm trên demo trước, sau đó đo nút và khoảng hở theo tọa độ trong cụm. Dựng cây cha–con theo mục 4b `ui-standard.md`.
 - **Tham chiếu tọa độ**: Canvas 1920×1080, demo 1920×1080 → 1 px demo = 1 đơn vị UI. Đặt theo **world rect** (tính cả scale cha), không theo `sizeDelta` thô.
 - **Ảnh không bị đè** (icon, khung thẻ, ảnh thưởng…): so pixel ảnh sprite với demo (thử scale + vị trí, tính cả màu tô) → lấy sai số thấp nhất. Ra ~0.98–1.02 thì đặt **Native Size**. Nhiều sprite ứng viên (vd 6 cỡ đống vàng) → chọn theo sai số, **không gán theo thứ tự**.
 - **Ảnh bị đè** (chữ/icon nằm trên khung): đo theo viền đen hoặc biên màu trong demo; hoặc lấy kích thước từ phần tử cùng loại đã đo chuẩn.
 - **Nút 9-slice**: khung bao **cả phần đáy 3D / bóng**, không chỉ tới viền đen.
+  - Chọn đường cắt ở phần có thể kéo giãn theo trục tương ứng. Giữ trọn góc bo, góc vát và họa tiết góc trong bốn ô cố định.
+  - Với khung pixel-art có góc bậc thang, đo từng border từ mép sprite đến nơi cạnh đã thẳng và đều, tính cả viền trong và bóng. Kiểm tra cả hai góc ở mỗi đầu cạnh. Mỗi ô góc phải chứa trọn các bậc, kể cả khi sprite đã có border.
+  - Thử kéo riêng chiều rộng rồi chiều cao. Các bậc ở bốn góc phải giữ nguyên hình và chỉ đoạn cạnh thẳng dài ra. Kiểm tra lại trong Game View ở kích thước nút thực dùng, đối chiếu độ dày viền và kích thước góc với demo trước khi dùng lại khung cho các nút khác.
 - **Nền có gradient thì không cắt xuyên gradient.** Vết cắt chỉ đặt ở vùng **màu không đổi theo hướng sẽ kéo giãn**; đo pixel trước khi cắt, không nhìn bằng mắt.
   - Gradient dọc (đổi màu từ trên xuống): **cắt dọc thì được** (đường cắt dọc, border trái / phải), **không cắt ngang** (border trên = dưới = 0). Muốn đổi chiều cao thì phóng đều bằng PPUM = chiều cao gốc ÷ chiều cao dùng, không kéo giãn dọc.
   - Gradient ngang (đổi màu từ trái sang): cắt ngang thì được (border trên / dưới), không cắt dọc (trái = phải = 0); đổi chiều rộng cũng bằng PPUM.
@@ -66,7 +70,7 @@
 - **Làm tròn RectTransform**: đo xong thì làm tròn vị trí, kích thước, offset về số nguyên (vd 123.4567 → 123); scale giữ 1. Xem `ui-standard.md` mục 3.
 - **Màu chữ, màu khung**: chấm trực tiếp từ demo.
 - **Chọn sprite**: tìm sprite hợp nhất trong **cả bộ UI / project**, so hình với demo; không dừng ở sprite đầu tiên.
-- **Kiểm tra bằng overlay**: đặt ảnh demo (RawImage, alpha ~40–50%) phủ toàn màn, chụp Scene/Game view, so cả **những thứ demo không có** (object thừa, trạng thái bật/tắt sai). Ảnh demo có thể để sẵn trong prefab nhưng tắt.
+- **Nghiệm thu bằng ảnh chồng.** Chụp Game View đúng trạng thái và tỉ lệ của demo. Cắt bỏ viền Editor hoặc viền thiết bị, căn trùng vùng game, giữ đúng tỉ lệ hai ảnh rồi chồng demo ở độ mờ khoảng 40–50%. So biên và vị trí các cụm trước, sau đó so từng nút, icon, chữ, viền và trạng thái hiển thị. Sửa chỗ lệch và chụp lại. Khi bàn giao, dẫn ảnh chồng cuối cùng và nêu phần còn lệch. Nếu thiếu demo hoặc chưa chụp được Game View, ghi rõ bước đối chiếu còn thiếu.
 
 ## 5. Ảnh (Image)
 

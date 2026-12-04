@@ -87,39 +87,13 @@ Neo 9 điểm cho phần tử cố định theo góc/cạnh; container phủ vù
 - GridLayoutGroup không tự chia cell vừa chiều rộng → chọn cách chia cột rõ ràng. Nút chia đều hàng → flexible width.
 - Phần tử trong group chỉnh bằng LayoutElement và padding/spacing của group. Ẩn nhóm tùy chọn thì bố cục phải thu hồi khoảng trống.
 
-## 4b. Multi-size / auto-layout bằng code (quy tắc bổ sung)
-- **Prefab UI phải luôn sửa tay được**: chỉnh vị trí, kích thước, anchor trong prefab xong, vào Play vẫn thấy đúng như đã chỉnh; không có script nào tự đặt lại.
-- **Ưu tiên tự căn chỉnh không cần code**: anchor/stretch, LayoutGroup, LayoutElement, ContentSizeFitter, AspectRatioFitter. Chỉ viết code khi các công cụ này không làm được.
-- Nếu bắt buộc dùng code để multi-size/auto-layout:
-  - Chạy trong **`OnEnable`, đúng một lần** cho mỗi lần bật (có cờ chống chạy lặp). **Không chạy trong `Update`/`LateUpdate`**, không chạy theo frame hay coroutine lặp.
-  - **Trước khi tính, đọc giá trị hiện tại** của từng thành phần UI liên quan (anchorMin/Max, pivot, anchoredPosition, sizeDelta, localScale, padding/spacing…) và lấy chúng làm baseline. Không dùng hằng số hardcode thay cho giá trị trong prefab.
-  - Kết quả tính từ baseline đó (vd nhân theo tỷ lệ màn hình, cộng safe-area offset), để chỉnh tay trong prefab vẫn có tác dụng và không bị tự chỉnh lại.
-  - Lưu baseline lần đầu; lần bật sau tính lại **từ baseline**, không tính chồng lên kết quả cũ (tránh trôi/phình dần).
-  - Chỉ chạy lại khi kích thước màn hình hoặc safe rect thực sự đổi, và vẫn tính từ baseline.
-  - Script chỉ đụng vào đúng thuộc tính nó chịu trách nhiệm; không ghi vào phần tử do LayoutGroup quản lý (quy tắc một cơ chế cho mỗi trục ở mục 4).
+## 4b. Bố cục theo cụm và nhiều tỉ lệ màn hình
 
-```csharp
-// Mẫu: auto-size trong OnEnable, tôn trọng giá trị đã chỉnh tay trong prefab
-[SerializeField] RectTransform target;
-Vector2 baseSize, basePos; bool hasBaseline, applied;
+Chia màn thành các vùng chức năng trước khi đặt nút. Với mỗi cụm, tạo hoặc dùng lại một GameObject trống có RectTransform bao đúng vùng của cụm. Ví dụ trong HUD, `SafeContent → UpgradeGroup → DamageButton → Icon, Label`. Hai nút nâng cấp còn lại cũng là con trực tiếp của `UpgradeGroup`. Khi dời cụm trong Editor, cả ba nút phải đi cùng nhau và giữ bố cục nội bộ.
 
-void OnEnable()
-{
-    if (applied) return;                       // đúng một lần mỗi lần bật
-    if (!hasBaseline)                          // đọc giá trị hiện tại từ prefab
-    {
-        baseSize = target.sizeDelta;
-        basePos  = target.anchoredPosition;
-        hasBaseline = true;
-    }
-    float k = ComputeScale();                  // tỷ lệ theo màn hình
-    target.sizeDelta        = baseSize * k;    // tính từ baseline, không hardcode
-    target.anchoredPosition = basePos  * k;
-    applied = true;
-}
+Neo cụm theo màn hình hoặc vùng cha. Căn các nút theo mép, tâm, padding và khoảng cách bên trong cụm. Dùng anchor, pivot, stretch và layout khai báo trong prefab để phân bổ phần diện tích tăng giảm. Không dùng script đặt lại vị trí các cụm hoặc nút theo độ dài màn hình. Các chuyển động phục vụ tương tác ở mục 1 vẫn áp dụng.
 
-void OnDisable() => applied = false;
-```
+Lấy 1080×1920 cho game dọc hoặc 1920×1080 cho game ngang làm mốc. Giữ tương quan kích thước, thứ tự và độ nổi bật giữa các cụm khi đổi tỉ lệ. Khoảng trống có thể co giãn theo vùng. Kiểm tra ở Game View theo mục 15.
 
 ## 5. Phân lớp & vòng đời UIManager
 UIManager khởi tạo ở Startup, `DontDestroyOnLoad`, **duy nhất 1 instance**; scene sau không tạo thêm manager hay EventSystem trùng.
@@ -214,7 +188,7 @@ Screen/Popup
 | Hiệu ứng popup | Visual child + CanvasGroup; giữ container layout ổn định |
 
 ## 15. Checklist trước khi bàn giao
-- [ ] Đã xem Game View ở 16:9, điện thoại dài, tablet 4:3 (project dọc: 9:16, 9:20, 3:4); thử SafeArea bất đối xứng.
+- [ ] Chụp Game View ở cùng trạng thái trên màn chuẩn, ngắn và dài. Game dọc thử 1080×1920, 1536×2048 và 1080×2400. Game ngang thử 1920×1080, 2048×1536 và 2400×1080. Kiểm tra tương quan giữa các cụm, mọi nút cần hiện còn đủ trong vùng hiển thị, không cắt hoặc chồng lấn ngoài thiết kế. Thử SafeArea bất đối xứng.
 - [ ] Tâm ngắm đúng tâm; không chữ đè, ảnh méo, nút vượt khung.
 - [ ] Pivot trùng góc/cạnh với anchor (trừ phần tử neo giữa).
 - [ ] Giá trị RectTransform đã làm tròn về số nguyên, scale = 1 (trừ animation).
@@ -223,7 +197,7 @@ Screen/Popup
 - [ ] Thử mở/đóng nhanh, pause, Back, chuyển scene, nhiều ngón cùng lúc.
 - [ ] Chỉnh vị trí/kích thước trong prefab không bị runtime ghi đè (ngoài ngoại lệ đã khai báo).
 - [ ] Không có tọa độ/kích thước viết cứng trong code chỉ để bố cục; chỗ đổi vị trí theo chức năng có comment lý do.
-- [ ] Script auto-size/multi-size (nếu có) chạy trong OnEnable đúng một lần, không có trong Update, đọc baseline từ prefab trước khi tính; sửa tay prefab rồi Play vẫn giữ đúng.
+- [ ] Mỗi cụm nút có khung cha đúng vùng. Nút căn trong khung đó và giữ đúng bố cục khi vào Play.
 - [ ] Mọi field bắt buộc đã kéo reference đúng object; script của màn (logic và animation) không tìm bằng tên, không tự tạo object hay component lúc chạy.
 - [ ] Không manager, EventSystem, listener, object UI bị nhân đôi sau nhiều lần mở.
 - [ ] Item ScrollRect có prefab gốc, sinh bằng pool; đã đo và ghi lý do chọn scroll thường hay infinite scroll.
