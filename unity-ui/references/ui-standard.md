@@ -59,6 +59,13 @@ Neo 9 điểm cho phần tử cố định theo góc/cạnh; container phủ vù
 
 **Pivot trùng góc/cạnh với anchor**: chọn anchor trước, rồi đặt pivot cùng góc/cạnh đó (neo dưới-trái → pivot (0,0); trên-phải → (1,1); dưới-giữa → (0.5,0)). Khi đó Pos X/Y chính là lề tới mép màn, và phần tử đổi kích thước chỉ mở rộng ra xa mép, lề giữ nguyên. Pivot (0.5,0.5) cho phần tử neo góc là sai: Pos thành vị trí tâm, lề phải tự tính, nút to ra thì lấn ra mép. Ngoại lệ: phần tử neo giữa (popup nhỏ, tâm ngắm) giữ pivot (0.5,0.5); cần scale từ tâm cho nút neo góc thì animate Visual child pivot giữa (mục 11), không đổi pivot của nút.
 
+**Chọn anchor theo ý đồ của demo, không theo góc đo.** Quy tắc pivot trên chỉ áp cho phần tử bám một mép hoặc góc. Trước khi neo, đo lề hai bên của phần tử trong cha trên demo:
+- Lề trái ≈ lề phải (lệch ≤ 2 px) → căn giữa theo trục ngang: anchor x = 0.5, pivot x = 0.5. Tương tự với trục dọc. Icon, chữ, badge nằm giữa nút hay thẻ (ví dụ icon và chữ MAP giữa nút) là trường hợp này: anchor và pivot (0.5, 0.5), Pos là độ lệch so với tâm cha, thường bằng 0.
+- Lề một bên nhỏ hơn rõ rệt và giữ cố định khi cha đổi cỡ → neo mép đó, pivot trùng mép.
+- Không neo góc trên-trái kèm pivot (0, 1) chỉ vì đo tọa độ từ góc trên-trái của demo.
+
+**Đổi pivot bằng code phải giữ nguyên vị trí.** Inspector tự bù vị trí khi đổi pivot, còn gán `rectTransform.pivot` bằng code thì không, nên object dịch đi (pivot 0.5 → 0 dời ảnh sang trái nửa chiều rộng). Đổi pivot bằng code thì bù lại `anchoredPosition += (pivotMới − pivotCũ) × size`, rồi so lại với `DemoOverlay`.
+
 **Làm tròn giá trị RectTransform**: đặt xong (kéo tay hoặc đo theo demo) thì làm tròn Pos X/Y, Width/Height, Left/Right/Top/Bottom về **số nguyên**; không để số lẻ kiểu `123.4567`. Anchor/pivot giữ số gọn (0, 0.5, 1 hoặc tỷ lệ có chủ đích). Scale giữ **1**, trừ khi animation cần hoặc thu nhỏ cả cụm theo mục 4b.
 
 ## 4. Layout Group & quyền điều khiển layout
@@ -205,7 +212,7 @@ Screen/Popup
 ## 15. Checklist trước khi bàn giao
 - [ ] Chụp Game View ở cùng trạng thái trên màn chuẩn, ngắn và dài. Game dọc thử 1080×1920, 1536×2048 và 1080×2400. Game ngang thử 1920×1080, 2048×1536 và 2400×1080. Kiểm tra tương quan giữa các cụm, mọi nút cần hiện còn đủ trong vùng hiển thị, không cắt hoặc chồng lấn ngoài thiết kế. Thử SafeArea bất đối xứng.
 - [ ] Tâm ngắm đúng tâm; không chữ đè, ảnh méo, nút vượt khung.
-- [ ] Pivot trùng góc/cạnh với anchor (trừ phần tử neo giữa).
+- [ ] Pivot trùng góc/cạnh với anchor (trừ phần tử neo giữa). Phần tử nằm giữa cha trên demo (icon, chữ trong nút) dùng anchor và pivot (0.5, 0.5).
 - [ ] Giá trị RectTransform đã làm tròn về số nguyên, scale = 1 (trừ animation và hệ số thu cụm ở mục 4b).
 - [ ] `DemoOverlay` (nếu có) inactive khi lưu, không chặn raycast. Khi chốt UI đã gửi danh sách prefab còn `DemoOverlay` cho người làm xoá.
 - [ ] Mỗi cụm đã chọn đúng cơ chế (anchor, LayoutGroup, ScrollRect). Cụm thu nhỏ giữ nguyên tỉ lệ nội bộ, chữ còn đọc được, không mất nội dung.
