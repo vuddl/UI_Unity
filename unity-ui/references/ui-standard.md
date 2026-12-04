@@ -207,6 +207,7 @@ Screen/Popup
 - [ ] Tâm ngắm đúng tâm; không chữ đè, ảnh méo, nút vượt khung.
 - [ ] Pivot trùng góc/cạnh với anchor (trừ phần tử neo giữa).
 - [ ] Giá trị RectTransform đã làm tròn về số nguyên, scale = 1 (trừ animation và hệ số thu cụm ở mục 4b).
+- [ ] `DemoOverlay` (nếu có) inactive khi lưu, không chặn raycast. Khi chốt UI đã gửi danh sách prefab còn `DemoOverlay` cho người làm xoá.
 - [ ] Mỗi cụm đã chọn đúng cơ chế (anchor, LayoutGroup, ScrollRect). Cụm thu nhỏ giữ nguyên tỉ lệ nội bộ, chữ còn đọc được, không mất nội dung.
 - [ ] Thử nội dung rỗng, dài, nhiều hàng; header/footer không bị cuộn mất.
 - [ ] Đổi tab/mode không để lại khoảng trống hoặc HUD mode cũ.

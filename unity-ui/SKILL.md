@@ -12,7 +12,7 @@ Dùng cho mọi project Unity uGUI, với Claude Code, Codex hay agent khác. T�
 | `references/ui-standard.md` | Luôn đọc trước khi dựng, sửa hoặc review UI: Canvas, anchor, LayoutGroup, bố cục theo cụm và nhiều tỉ lệ màn hình, UIManager, checklist bàn giao (mục 15). |
 | `references/assembly-guide.md` | Khi ghép màn theo ảnh demo: đo khớp pixel, sprite và 9-slice, font, prefab, danh sách cuộn, quy trình an toàn, animation show/hide (mục 10). |
 | `references/session-flow.md` | Khi người dùng gõ `/unity-ui`, hoặc phiên này được giao vai Ghép UI, Nối logic, Animation: mở phiên, chia việc, báo cáo, lượt dùng Unity, cách làm ở Codex. |
-| `tools/UIOverlay/` | Tool Editor chụp Game View ở ba tỉ lệ và chồng ảnh demo; cách dùng ở mục 4 `assembly-guide.md`. |
+| `tools/UIOverlay/` | Tùy chọn: tool Editor chụp Game View ở ba tỉ lệ và chồng ảnh demo; cách dùng ở mục 4 `assembly-guide.md`. |
 | `references/example-as92.md` | Chỉ để tham khảo cách áp dụng vào một project thật; không phải quy tắc. |
 
 ## Khi người dùng gõ /unity-ui
@@ -33,7 +33,7 @@ Chat chưa có vai: trở thành **UI_Skill** và mở luồng theo `references/
 3. Hỏi những điểm chưa rõ trước khi dựng. Chưa chốt loại chữ và cách làm outline/shadow thì hỏi theo mục 2b, chưa chốt safe area thì theo mục 2c `session-flow.md`.
 4. Chia màn thành các vùng, bọc mỗi cụm nút trong một GameObject trống có RectTransform bao vùng của cụm. Neo cụm theo vùng cha và căn từng nút theo cụm. Dựng hoặc ghép theo checklist của `assembly-guide.md`, từng bước nhỏ, mỗi bước lưu một lần.
 5. Kiểm tra:
-   - Chồng demo lên ảnh Game View cùng trạng thái và tỉ lệ, căn trùng vùng game và lưu ảnh đối chiếu (mục 4 `assembly-guide.md`).
+   - So với demo đặt trong prefab (`DemoOverlay`, mục 4 `assembly-guide.md`), lưu prefab với `DemoOverlay` inactive.
    - Kiểm tra Game View ở ba tỉ lệ chuẩn, ngắn và dài theo chiều game. Ghi các kích thước đã thử và chỗ còn lệch.
    - Rà soát ảnh méo.
    - Không mất script hay reference. Không field bắt buộc nào bị trống, không còn chỗ tìm bằng tên.
@@ -42,6 +42,7 @@ Chat chưa có vai: trở thành **UI_Skill** và mở luồng theo `references/
    - Đi hết checklist mục 15 của `ui-standard.md`.
 6. Animation show/hide: dùng skill `unity-ui-animation` (là một phần của bộ này, nằm cạnh `unity-ui` tại `../unity-ui-animation/SKILL.md`; trong luồng nhiều phiên do phiên Animation làm). Không hỏi cài. Hỏi người làm muốn animation thế nào và đề xuất 2–3 phương án kèm khuyến nghị trước khi làm (mục 10 `assembly-guide.md`).
 7. Báo lại: đã làm gì, chỗ còn lệch và lý do, câu hỏi còn mở.
+8. Khi người làm chốt UI: gửi danh sách prefab còn `DemoOverlay` để họ tự xoá (mục 9 `assembly-guide.md`).
 
 ## Ràng buộc chung
 

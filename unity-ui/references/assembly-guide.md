@@ -70,11 +70,16 @@
 - **Làm tròn RectTransform**: đo xong thì làm tròn vị trí, kích thước, offset về số nguyên (vd 123.4567 → 123); scale giữ 1. Xem `ui-standard.md` mục 3.
 - **Màu chữ, màu khung**: chấm trực tiếp từ demo.
 - **Chọn sprite**: tìm sprite hợp nhất trong **cả bộ UI / project**, so hình với demo; không dừng ở sprite đầu tiên.
-- **Nghiệm thu bằng ảnh chồng.** Chụp Game View đúng trạng thái và tỉ lệ của demo. Cắt bỏ viền Editor hoặc viền thiết bị, căn trùng vùng game, giữ đúng tỉ lệ hai ảnh rồi chồng demo ở độ mờ khoảng 40–50%. So biên và vị trí các cụm trước, sau đó so từng nút, icon, chữ, viền và trạng thái hiển thị. Sửa chỗ lệch và chụp lại. Khi bàn giao, dẫn ảnh chồng cuối cùng và nêu phần còn lệch. Nếu thiếu demo hoặc chưa chụp được Game View, ghi rõ bước đối chiếu còn thiếu.
+- **So bằng demo đặt trong prefab (cách chính).** Thêm object `DemoOverlay` làm con cuối cùng của gốc prefab (nằm trên mọi thứ), RawImage hoặc Image chứa ảnh demo, stretch phủ toàn màn theo nền chuẩn, alpha khoảng 40–50%, tắt Raycast Target. Bật khi ghép để căn chỉnh ngay trong Scene hoặc Prefab Mode; khi lưu prefab thì `DemoOverlay` phải inactive.
+  - Ảnh demo phải đúng nền chuẩn (1080×1920 game dọc, 1920×1080 game ngang) và cắt đúng vùng game.
+  - So biên và vị trí các cụm trước, sau đó so từng nút, icon, chữ, viền và trạng thái hiển thị. Thiếu demo thì ghi rõ chưa đối chiếu được.
+  - Giữ tên đúng `DemoOverlay`, không đặt tên khác, để lúc chốt tìm được hết. Không xoá khi chưa được bảo: người làm sẽ tự xoá khi chốt (mục 9).
+  - Hai tỉ lệ ngắn và dài: đổi Game View và nhìn tương quan các cụm, không cần lưu ảnh.
+- **Tool chụp chồng ảnh (tùy chọn)**: chỉ dùng khi cần xem cả ba tỉ lệ trong một lượt hoặc người làm muốn có ảnh kèm báo cáo.
   - **Công cụ**: `tools/UIOverlay/` của skill. Project chưa có thì chép cả thư mục vào `Assets/Editor/UIOverlay/` (hỏi người làm trước nếu project không muốn thêm file Editor).
   - Ghi `<project>/UIOverlay/request.json`, ví dụ `{"demo":"Assets/_Game/SpriteUI/Shop/Demo/shop.png"}`. Các khóa tùy chọn: `sizes` (`"1080x1920,1536x2048,1080x2400"`, để trống thì tự chọn bộ ba theo hướng của demo), `outDir`, `alpha` (mặc định 0.5), `threshold` (mặc định 0.12). Không có file này thì tool lấy ảnh đang chọn trong Project làm demo.
   - Vào Play, đưa màn về đúng trạng thái demo, chạy menu `Tools/UI Overlay/Capture` (qua Unity MCP: execute_menu_item). Đọc kết quả trong Console.
-  - Nền chuẩn (1080×1920 game dọc, 1920×1080 game ngang) luôn được chụp đầu tiên, kể cả khi `sizes` không ghi. Mỗi kích thước có `_game.png`. Riêng nền chuẩn có thêm `_overlay.png` (ảnh chồng) và `_diff.png` (chỗ lệch tô đỏ), kèm tỉ lệ điểm ảnh lệch. Demo không cùng tỉ lệ nền chuẩn thì tool không chồng và báo lỗi; cần demo đúng nền chuẩn. Đọc `_diff.png` để tìm chỗ sửa, dẫn `_overlay.png` khi bàn giao.
+  - Nền chuẩn (1080×1920 game dọc, 1920×1080 game ngang) luôn được chụp đầu tiên, kể cả khi `sizes` không ghi. Mỗi kích thước có `_game.png`. Riêng nền chuẩn có thêm `_overlay.png` (ảnh chồng) và `_diff.png` (chỗ lệch tô đỏ), kèm tỉ lệ điểm ảnh lệch. Demo không cùng tỉ lệ nền chuẩn thì tool không chồng và báo lỗi; cần demo đúng nền chuẩn. Đọc `_diff.png` để tìm chỗ sửa.
   - Ảnh demo phải đúng vùng game, không có viền máy hay viền Editor. Tool thêm các kích thước `UIOverlay WxH` vào danh sách Game View và trả lại kích thước cũ sau khi chụp.
 
 ## 5. Ảnh (Image)
@@ -131,9 +136,10 @@
 2. Chia việc thành bước nhỏ (khung → từng cụm/trang → chữ), **mỗi bước lưu một lần**; script quá nặng (quét toàn bộ ref cho từng chữ) có thể làm Unity crash.
 3. Thay chữ/ảnh nhưng giữ ref: sửa ngay trên object cũ; nếu phải thay object thì trỏ lại ref chỉ trong phạm vi nhỏ.
 4. Sau khi lưu bằng script trong Prefab Mode, xoá cờ "chưa lưu" để mở prefab khác không bị hộp thoại modal làm treo editor.
-5. Kiểm tra: không mất script/ref, không sót object tạm, rà soát ảnh méo, overlay demo.
+5. Kiểm tra: không mất script/ref, không sót object tạm, rà soát ảnh méo, đã so với `DemoOverlay` (mục 4) và `DemoOverlay` đang inactive.
 6. Trước khi giao lại cho người dùng chỉnh, ghi lại số đo/snapshot để lần sau so được họ đã đổi gì.
 7. Báo lại: đã làm gì, chỗ còn lệch và lý do, câu hỏi mở. Không commit nếu chưa được yêu cầu.
+8. **Khi người làm chốt UI**: tìm mọi prefab còn object `DemoOverlay` (đọc text các file `.prefab` tìm `m_Name: DemoOverlay` là được, chỉ đọc, không sửa) và gửi danh sách đường dẫn prefab cho người làm tự xoá. Không tự xoá.
 
 
 ## 10. Animation show / hide
